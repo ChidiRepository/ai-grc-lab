@@ -1,0 +1,31 @@
+{
+  "title": "AI-Powered GRC Dashboard",
+  "description": "Risk, Telemetry, and Compliance Visibility",
+  "version": "1.1",
+  "panels": [
+    {
+      "id": "panel-001",
+      "title": "Risk Score Heatmap",
+      "type": "heatmap",
+      "search": "index=grc_lab | stats count by risk_score severity | sort -risk_score"
+    },
+    {
+      "id": "panel-002",
+      "title": "Failed Logins Over Time",
+      "type": "line",
+      "search": "index=main severity=WARNING event='Failed login attempt' | timechart span=15m count by user"
+    },
+    {
+      "id": "panel-003",
+      "title": "Top Source IPs",
+      "type": "bar",
+      "search": "index=main | top limit=10 src_ip"
+    },
+    {
+      "id": "panel-004",
+      "title": "MITRE ATT&CK Distribution",
+      "type": "pie",
+      "search": "index=grc_lab mitre_id=* | stats count by mitre_id | sort -count"
+    }
+  ]
+}

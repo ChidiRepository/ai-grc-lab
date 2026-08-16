@@ -1,0 +1,48 @@
+name: Python CI
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run unit test matrix
+      run: |
+        python -m pytest tests/ -v --tb=short
+
+    - name: Verify script syntax compilation
+      run: |
+        python -m py_compile scripts/risk_engine.py
+        python -m py_compile scripts/compliance_copilot.py
+        python -m py_compile scripts/mitre_mapper.py
+        python -m py_compile scripts/splunk_queries.py
+        python -m py_compile scripts/dashboard_generator.py
+        echo "All 5 Python scripts compiled with 0 syntax errors."
